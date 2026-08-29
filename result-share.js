@@ -127,8 +127,6 @@
         throw new Error("このブラウザは画像コピーに対応していません");
       }
 
-      // Pass the PNG promise directly to ClipboardItem so the clipboard write
-      // starts while the user's click activation is still valid.
       const pngPromise = canvasToBlob(shareCanvas);
       const item = new ClipboardItem({"image/png":pngPromise});
       await navigator.clipboard.write([item]);
@@ -143,7 +141,6 @@
   }
 
   async function shareToX(){
-    const popup = window.open("about:blank","_blank");
     const copied = await copyResultImage();
     const text = [
       "Glass Balance",
@@ -153,17 +150,17 @@
       SITE_URL,
       "#GlassBalance"
     ].join("\n");
-    const intent = "https://x.com/intent/post?text=" + encodeURIComponent(text);
 
-    if(popup){
-      popup.location.href = intent;
-    }else{
-      window.open(intent,"_blank","noopener,noreferrer");
-    }
+    // X's official Web Intent path is /intent/tweet.
+    // Navigate in the same tab after the image is copied so browsers do not
+    // leave an about:blank popup behind or block the async navigation.
+    const intent = "https://x.com/intent/tweet?text=" + encodeURIComponent(text);
 
     shareStatus.textContent = copied
-      ? "Xを開きました。投稿欄で Ctrl+V して結果カードを貼り付けてください。"
-      : "Xを開きました。画像は手動で添付してください。";
+      ? "結果カードをコピーしました。Xへ移動します。投稿欄で Ctrl+V してください。"
+      : "Xへ移動します。画像は手動で添付してください。";
+
+    window.location.href = intent;
   }
 
   copyBtn.addEventListener("click", e=>{
@@ -176,7 +173,6 @@
     shareToX();
   });
 
-  // Pre-render the card when the FALL result overlay appears.
   const observer = new MutationObserver(()=>{
     if(overlayEl.classList.contains("show")){
       cardReady = false;
