@@ -138,13 +138,16 @@ function tryDash(){
     }
   }
 
-  function damagePillar(o, nx, nz, impactSpeed){
+  function damagePillar(o, nx, nz, impactSpeed, isDashHit=false){
     if(o.hitCooldown > 0 || o.dead) return;
+
+    const damage = isDashHit ? 2 : 1;
+    const hitScore = isDashHit ? 50 : 10;
 
     o.hitCooldown = 0.22;
     o.flash = 1;
-    o.hp -= 1;
-    score += 10;
+    o.hp -= damage;
+    score += hitScore;
     scoreEl.textContent = String(score);
 
     emitImpact(
@@ -231,7 +234,7 @@ function tryDash(){
 
       if(o.contactArmed && (impactSpeed > 0.12 || Math.hypot(ball.vx,ball.vz) > 0.45)){
         o.contactArmed = false;
-        damagePillar(o,nx,nz,impactSpeed);
+        damagePillar(o,nx,nz,impactSpeed,wasDashImpact);
       }
     }
   }
