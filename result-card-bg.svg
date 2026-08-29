@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="70%">
+      <stop offset="0" stop-color="#08295c"/>
+      <stop offset="0.45" stop-color="#031a3d"/>
+      <stop offset="1" stop-color="#010817"/>
+    </radialGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#bcefff" stop-opacity=".95"/>
+      <stop offset=".35" stop-color="#3ec8ff" stop-opacity=".35"/>
+      <stop offset=".7" stop-color="#0b5fb0" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#d7f7ff" stop-opacity=".8"/>
+    </linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b5fa0" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#011126" stop-opacity=".8"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="8" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="800" fill="url(#bg)"/>
+  <ellipse cx="600" cy="670" rx="500" ry="78" fill="#0a65b0" opacity=".14" filter="url(#soft)"/>
+  <rect x="18" y="18" width="1164" height="764" rx="42" fill="none" stroke="#37c9ff" stroke-width="4" opacity=".75" filter="url(#glow)"/>
+  <rect x="30" y="30" width="1140" height="740" rx="34" fill="none" stroke="#8be8ff" stroke-width="1.5" opacity=".45"/>
+
+  <path d="M25 130 L92 48 L188 26 L142 92 L190 158 L92 112 L42 180" fill="none" stroke="#73dcff" stroke-width="3" opacity=".65"/>
+  <path d="M70 48 L112 124 M96 92 L168 58 M91 113 L142 91 M42 180 L110 126" fill="none" stroke="#b5efff" stroke-width="2" opacity=".45"/>
+  <path d="M1172 620 L1106 690 L1138 776 M1106 690 L1044 742 M1138 704 L1084 664" fill="none" stroke="#85e7ff" stroke-width="2.5" opacity=".55"/>
+
+  <g opacity=".9">
+    <circle cx="160" cy="626" r="72" fill="#061a38" stroke="url(#glass)" stroke-width="8" filter="url(#glow)"/>
+    <circle cx="142" cy="603" r="19" fill="#d8f8ff" opacity=".72"/>
+    <ellipse cx="160" cy="706" rx="84" ry="20" fill="#1b9cf4" opacity=".18" filter="url(#soft)"/>
+  </g>
+
+  <g fill="#0b3e70" stroke="url(#glass)" stroke-width="4" opacity=".92">
+    <polygon points="932,624 962,624 962,480 932,498"/>
+    <polygon points="988,624 1024,624 1024,390 988,420"/>
+    <polygon points="1044,624 1088,624 1088,296 1044,330"/>
+    <polygon points="1098,624 1138,624 1160,510 1124,492"/>
+  </g>
+
+  <path d="M40 650 C260 628 390 676 598 650 C820 624 966 646 1160 628 L1160 760 L40 760 Z" fill="url(#floor)" opacity=".55"/>
+  <path d="M70 660 C300 634 418 685 602 660 C800 634 944 654 1135 640" fill="none" stroke="#51cfff" stroke-width="2" opacity=".4"/>
+  <path d="M90 697 C322 670 450 708 604 690 C786 670 948 684 1110 672" fill="none" stroke="#51cfff" stroke-width="1.5" opacity=".25"/>
+
+  <g fill="none" stroke="#5ed7ff" opacity=".45">
+    <path d="M290 286 H465"/>
+    <path d="M735 286 H910"/>
+    <path d="M310 533 H472"/>
+    <path d="M728 533 H890"/>
+  </g>
+
+  <g fill="#8de8ff" opacity=".65">
+    <polygon points="90,300 112,288 106,316"/>
+    <polygon points="246,430 258,419 264,438"/>
+    <polygon points="1110,222 1128,214 1121,238"/>
+    <polygon points="1062,178 1072,163 1077,184"/>
+    <polygon points="1136,544 1150,532 1147,552"/>
+  </g>
+</svg>
