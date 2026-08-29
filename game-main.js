@@ -33,6 +33,9 @@ function frame(t){
   });
 
   addEventListener("mousedown", e=>{
+    // Result-share buttons must not restart the game.
+    if(e.target && e.target.closest && e.target.closest(".result-actions")) return;
+
     if(e.button === 0){
       if(state === "playing") tryDash();
       else reset();
