@@ -8,6 +8,9 @@
   const copyBtn = document.getElementById("copyResultBtn");
   const xBtn = document.getElementById("xShareBtn");
   const shareStatus = document.getElementById("shareStatus");
+  const overlayEl = document.getElementById("overlay");
+
+  let cardReady = false;
 
   const bg = new Image();
   bg.src = "result-card-bg.svg";
@@ -107,6 +110,7 @@
     drawGlowText(shareCtx,`${elapsed.toFixed(1)} s`,600,605,78,"700");
     drawUrl(shareCtx);
 
+    cardReady = true;
     return shareCanvas;
   }
 
@@ -118,12 +122,17 @@
 
   async function copyResultImage(){
     try{
-      await renderResultCard();
-      const blob = await canvasToBlob(shareCanvas);
+      if(!cardReady) await renderResultCard();
       if(!navigator.clipboard || typeof ClipboardItem === "undefined"){
         throw new Error("このブラウザは画像コピーに対応していません");
       }
-      await navigator.clipboard.write([new ClipboardItem({"image/png":blob})]);
+
+      // Pass the PNG promise directly to ClipboardItem so the clipboard write
+      // starts while the user's click activation is still valid.
+      const pngPromise = canvasToBlob(shareCanvas);
+      const item = new ClipboardItem({"image/png":pngPromise});
+      await navigator.clipboard.write([item]);
+
       shareStatus.textContent = "結果カードをコピーしました。Xの投稿欄で Ctrl+V すると画像を貼れます。";
       return true;
     }catch(err){
@@ -166,6 +175,21 @@
     e.stopPropagation();
     shareToX();
   });
+
+  // Pre-render the card when the FALL result overlay appears.
+  const observer = new MutationObserver(()=>{
+    if(overlayEl.classList.contains("show")){
+      cardReady = false;
+      renderResultCard().catch(err=>{
+        console.error(err);
+        shareStatus.textContent = "結果カードの準備に失敗しました。";
+      });
+    }else{
+      cardReady = false;
+      shareStatus.textContent = "";
+    }
+  });
+  observer.observe(overlayEl,{attributes:true,attributeFilter:["class"]});
 
   window.renderResultCard = renderResultCard;
 })();
