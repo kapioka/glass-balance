@@ -1,6 +1,8 @@
 (() => {
-  const CARD_W = 1200;
-  const CARD_H = 675;
+  // Keep the supplied artwork at its native size so the result card is never
+  // stretched or regenerated differently between plays.
+  const CARD_W = 1672;
+  const CARD_H = 941;
   const SITE_URL = "https://kapioka.github.io/glass-balance/";
 
   const shareCanvas = document.getElementById("shareCard");
@@ -13,19 +15,36 @@
   let cardReady = false;
 
   const bg = new Image();
-  bg.src = "result-card-bg.svg";
+  bg.src = "result-card-bg.png?v=20260829";
 
-  function drawGlowText(ctx, text, x, y, size, weight="800", blur=24){
+  function drawGlowText(ctx, text, x, y, size, maxWidth, weight="900", blur=30){
     ctx.save();
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.font = `${weight} ${size}px Arial, Helvetica, sans-serif`;
-    ctx.fillStyle = "#f8fcff";
-    ctx.shadowColor = "rgba(75,185,255,.98)";
+
+    let fittedSize = size;
+    do {
+      ctx.font = `${weight} ${fittedSize}px "Arial Black", "Segoe UI", Arial, sans-serif`;
+      if(ctx.measureText(text).width <= maxWidth) break;
+      fittedSize -= 4;
+    } while(fittedSize > 72);
+
+    const fill = ctx.createLinearGradient(0, y - fittedSize * .55, 0, y + fittedSize * .55);
+    fill.addColorStop(0, "#ffffff");
+    fill.addColorStop(.48, "#d9f7ff");
+    fill.addColorStop(1, "#72d8ff");
+
+    ctx.lineJoin = "round";
+    ctx.lineWidth = Math.max(2, fittedSize * .018);
+    ctx.strokeStyle = "rgba(62, 190, 255, .95)";
+    ctx.fillStyle = fill;
+    ctx.shadowColor = "rgba(33, 162, 255, .98)";
     ctx.shadowBlur = blur;
-    ctx.fillText(text,x,y);
-    ctx.shadowBlur = Math.max(6,blur/3);
-    ctx.fillText(text,x,y);
+    ctx.strokeText(text, x, y);
+    ctx.fillText(text, x, y);
+    ctx.shadowBlur = Math.max(8, blur / 3);
+    ctx.strokeText(text, x, y);
+    ctx.fillText(text, x, y);
     ctx.restore();
   }
 
@@ -37,7 +56,7 @@
     });
   }
 
-  async function renderResultCard(){
+  async function renderResultCard(result = {}){
     await ensureBackground();
     shareCanvas.width = CARD_W;
     shareCanvas.height = CARD_H;
@@ -45,10 +64,12 @@
     shareCtx.clearRect(0,0,CARD_W,CARD_H);
     shareCtx.drawImage(bg,0,0,CARD_W,CARD_H);
 
-    // The background contains all fixed artwork and labels.
-    // Only the live result values are drawn here.
-    drawGlowText(shareCtx,String(score),600,350,152,"800",28);
-    drawGlowText(shareCtx,`${elapsed.toFixed(1)} s`,600,520,64,"700",20);
+    // The background contains all fixed artwork and labels. Only the live
+    // values are drawn, making every exported card visually identical.
+    const scoreValue = Number.isFinite(result.score) ? result.score : score;
+    const elapsedValue = Number.isFinite(result.elapsed) ? result.elapsed : elapsed;
+    drawGlowText(shareCtx, String(scoreValue), CARD_W / 2, 442, 190, 840, "900", 34);
+    drawGlowText(shareCtx, `${elapsedValue.toFixed(1)} s`, CARD_W / 2, 714, 92, 560, "800", 25);
 
     cardReady = true;
     return shareCanvas;
