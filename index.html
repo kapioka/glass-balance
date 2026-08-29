@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glass Balance</title>
+<style>
+  :root{
+    color-scheme: dark;
+    font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  *{ box-sizing:border-box; }
+  html,body{
+    width:100%;
+    height:100%;
+    margin:0;
+    overflow:hidden;
+    background:
+      radial-gradient(circle at 50% 40%, #182432 0%, #0c121a 42%, #06090d 100%);
+  }
+  body{
+    cursor:crosshair;
+    user-select:none;
+  }
+  canvas{
+    display:block;
+    width:100vw;
+    height:100vh;
+  }
+  .hud{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+  }
+  .title{
+    position:absolute;
+    top:22px;
+    left:50%;
+    transform:translateX(-50%);
+    text-align:center;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:rgba(235,248,255,.86);
+    font-weight:700;
+    font-size:14px;
+  }
+  .title small{
+    display:block;
+    margin-top:6px;
+    letter-spacing:.02em;
+    text-transform:none;
+    font-size:12px;
+    font-weight:500;
+    color:rgba(200,220,232,.56);
+  }
+  .score{
+    position:absolute;
+    top:24px;
+    right:28px;
+    text-align:right;
+    font-variant-numeric:tabular-nums;
+    color:rgba(232,245,255,.82);
+    font-size:13px;
+    line-height:1.45;
+  }
+  .score strong{
+    font-size:24px;
+    font-weight:700;
+  }
+  .hint{
+    position:absolute;
+    left:50%;
+    bottom:24px;
+    transform:translateX(-50%);
+    padding:8px 12px;
+    border:1px solid rgba(190,225,255,.12);
+    background:rgba(6,10,14,.28);
+    backdrop-filter:blur(8px);
+    border-radius:999px;
+    font-size:12px;
+    color:rgba(210,229,240,.64);
+  }
+
+  .gripHud{
+    position:absolute;
+    right:28px;
+    bottom:24px;
+    min-width:92px;
+    text-align:center;
+  }
+  .gripLabel{
+    font-size:18px;
+    font-weight:800;
+    letter-spacing:.10em;
+    color:rgba(220,235,244,.38);
+    -webkit-text-stroke:1px rgba(225,245,255,.18);
+    transition:all .12s ease;
+  }
+  .gripLabel.active{
+    color:rgba(245,252,255,.96);
+    -webkit-text-stroke:1px rgba(235,250,255,.98);
+    text-shadow:
+      0 0 4px rgba(235,250,255,.96),
+      0 0 10px rgba(170,225,255,.78),
+      0 0 20px rgba(110,190,255,.44);
+  }
+
+  .dashHud{
+    position:absolute;
+    left:28px;
+    bottom:24px;
+    width:118px;
+    text-align:center;
+  }
+  .dashLabel{
+    font-size:22px;
+    font-weight:800;
+    letter-spacing:.12em;
+    color:rgba(222,239,249,.56);
+    -webkit-text-stroke:1px rgba(218,244,255,.26);
+    text-shadow:none;
+    transition:color .18s ease, text-shadow .18s ease, -webkit-text-stroke-color .18s ease;
+  }
+  .dashLabel.ready{
+    color:rgba(246,252,255,.96);
+    -webkit-text-stroke:1px rgba(230,250,255,.95);
+    text-shadow:
+      0 0 4px rgba(225,248,255,.92),
+      0 0 10px rgba(145,217,255,.82),
+      0 0 22px rgba(90,180,255,.52);
+  }
+  .dashCount{
+    margin-top:3px;
+    font-size:13px;
+    font-variant-numeric:tabular-nums;
+    color:rgba(208,229,241,.72);
+  }
+
+  .overlay{
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    opacity:0;
+    transition:opacity .25s ease;
+  }
+  .overlay.show{ opacity:1; }
+  .card{
+    min-width:280px;
+    padding:24px 26px;
+    border-radius:18px;
+    text-align:center;
+    background:rgba(7,11,16,.76);
+    border:1px solid rgba(191,225,255,.18);
+    box-shadow:0 16px 60px rgba(0,0,0,.45);
+    backdrop-filter:blur(14px);
+  }
+  .card h1{
+    margin:0 0 8px;
+    font-size:28px;
+    color:#eff9ff;
+  }
+  .card p{
+    margin:6px 0;
+    color:rgba(220,237,247,.72);
+    font-size:13px;
+  }
+  .card b{ color:#fff; }
+  .card .restart{
+    margin-top:14px;
+    color:rgba(201,228,242,.86);
+  }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div class="hud">
+  <div class="title">
+    GLASS BALANCE
+    <small>マウス位置へ床を傾け、ボールを円の上に保つ</small>
+  </div>
+
+  <div class="score">
+    SCORE <strong id="score">0</strong><br>
+    TIME <span id="time">0.0</span> s<br>
+    BEST <span id="best">0.0</span> s<br>
+    NEXT SHRINK <span id="shrinkTimer">30</span> s<br>
+    NEXT PILLAR <span id="pillarTimer">10</span> s<br>
+    PILLARS <span id="pillarCount">0</span>
+  </div>
+
+  <div class="hint" id="hint">柱：白 1回　青 2回　紫 3回　ゴールド 5回　／　左クリック：DASH　／　R：リスタート</div>
+
+  <div class="gripHud">
+    <div id="gripLabel" class="gripLabel">GRIP</div>
+  </div>
+
+  <div class="dashHud">
+    <div id="dashLabel" class="dashLabel ready">DASH</div>
+    <div id="dashCount" class="dashCount">READY</div>
+  </div>
+
+  <div id="overlay" class="overlay">
+    <div class="card">
+      <h1>FALL</h1>
+      <p>SCORE <b id="finalScore">0</b></p>
+      <p>TIME <b id="finalTime">0.0 s</b></p>
+      <p class="restart">クリック または R キーで再開</p>
+    </div>
+  </div>
+</div>
+
+<script src="game-core.js"></script>
+<script src="game-physics.js"></script>
+<script src="game-render.js"></script>
+<script src="game-main.js"></script>
+</body>
+</html>
