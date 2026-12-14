@@ -1,4 +1,14 @@
-function frame(t){
+const intro = document.getElementById("intro");
+  const startGameButton = document.getElementById("startGame");
+
+  startGameButton.addEventListener("click", ()=>{
+    intro.hidden = true;
+    pointer.active = false;
+    lastT = 0;
+    reset();
+  });
+
+  function frame(t){
     if(!lastT) lastT=t;
     let dt=(t-lastT)/1000;
     lastT=t;
@@ -6,7 +16,9 @@ function frame(t){
 
     const steps = Math.max(1, Math.ceil(dt/.012));
     const sdt = dt/steps;
-    for(let i=0;i<steps;i++) physics(sdt,t);
+    if(state !== "waiting"){
+      for(let i=0;i<steps;i++) physics(sdt,t);
+    }
 
     render();
     requestAnimationFrame(frame);
@@ -29,10 +41,11 @@ function frame(t){
   });
 
   addEventListener("keydown", e=>{
-    if(e.key.toLowerCase()==="r") reset();
+    if(state !== "waiting" && e.key.toLowerCase()==="r") reset();
   });
 
   addEventListener("mousedown", e=>{
+    if(state === "waiting") return;
     // Result-share buttons must not restart the game.
     if(e.target && e.target.closest && e.target.closest(".result-actions")) return;
 
@@ -63,4 +76,5 @@ function frame(t){
 
   resize();
   reset();
+  state = "waiting";
   requestAnimationFrame(frame);
