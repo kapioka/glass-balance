@@ -146,7 +146,15 @@
     opacity:0;
     transition:opacity .25s ease;
   }
-  .overlay.show{ opacity:1; }
+  .overlay{ visibility:hidden; }
+  .overlay.show{ opacity:1; visibility:visible; }
+  .intro{ position:fixed; inset:0; display:grid; place-items:center; padding:16px; background:#0a141dcc; }
+  .intro[hidden]{ display:none; }
+  .intro .card{ width:min(100%,420px); min-width:0; padding:clamp(16px,5vw,28px); }
+  .intro .card p{ color:#e2eef6; line-height:1.6; }
+  .intro button{ margin-top:16px; min-height:44px; }
+  .intro button:focus-visible{ outline:3px solid #fff; outline-offset:4px; }
+  @media (prefers-reduced-motion:reduce){ .overlay{ transition:none; } }
   .card{
     min-width:320px;
     padding:24px 26px;
@@ -253,12 +261,22 @@
   </div>
 </div>
 
+<section id="intro" class="intro" aria-labelledby="intro-title">
+  <div class="card">
+    <h1 id="intro-title">Glass Balance</h1>
+    <p>マウスで床を傾け、ボールを落とさず柱を壊す。</p>
+    <p>左クリックでダッシュ。右クリック長押しでブレーキ。</p>
+    <p>PC・マウス推奨</p>
+    <button id="startGame" class="result-btn x" type="button">スタート</button>
+  </div>
+</section>
+
 <canvas id="shareCard" width="1672" height="941" aria-hidden="true"></canvas>
 
 <script src="game-core.js"></script>
 <script src="game-physics.js"></script>
 <script src="game-render.js"></script>
 <script src="result-share.js?v=20260829"></script>
-<script src="game-main.js"></script>
+<script src="game-main.js?v=20261214-start"></script>
 </body>
 </html>
